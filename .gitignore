@@ -1,0 +1,4 @@
+# automatically generated dev container
+.devcontainer/
+.devc.env.example
+

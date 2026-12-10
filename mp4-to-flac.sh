@@ -68,6 +68,7 @@ for dir in "$@"; do
     fi
     dir="${dir%/}"
     echo "== $dir"
+    sibling_dir="$(dirname "$dir")/$(basename "$dir")-audio-flac"
 
     while IFS= read -r -d '' mp4; do
         rel="${mp4#"$dir"/}"            # path relative to the input dir
@@ -75,7 +76,7 @@ for dir in "$@"; do
         if [ -n "$OUTDIR" ]; then
             stem="$OUTDIR/$(basename "$dir")/$base"
         else
-            stem="${mp4%.*}"
+            stem="$sibling_dir/$base"
         fi
 
         ntracks=$(ffprobe -v error -select_streams a -show_entries stream=index \
