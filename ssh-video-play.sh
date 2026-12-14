@@ -43,7 +43,10 @@ ssh -fNM -o ControlPath="$SOCK" "$HOST"
 cleanup() { ssh -O exit -o ControlPath="$SOCK" "$HOST" 2>/dev/null || true; }
 trap cleanup EXIT INT TERM
 
-mapfile -t files < <(ssh -o ControlPath="$SOCK" "$HOST" "find '$DIR' -type f -iname '*.$EXT' | sort")
+files=()
+while IFS= read -r line; do
+    [ -n "$line" ] && files+=("$line")
+done < <(ssh -o ControlPath="$SOCK" "$HOST" "find '$DIR' -type f -iname '*.$EXT' | sort")
 total="${#files[@]}"
 
 if [ "$total" -eq 0 ]; then

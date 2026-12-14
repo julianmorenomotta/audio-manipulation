@@ -41,7 +41,10 @@ trap cleanup EXIT INT TERM
 FIND_CMD="find '$DIR' -type f -iname '*.$EXT' | sort"
 [ "$SHUFFLE" -eq 1 ] && FIND_CMD="$FIND_CMD | shuf"
 
-mapfile -t files < <(ssh -o ControlPath="$SOCK" "$HOST" "$FIND_CMD")
+files=()
+while IFS= read -r line; do
+    [ -n "$line" ] && files+=("$line")
+done < <(ssh -o ControlPath="$SOCK" "$HOST" "$FIND_CMD")
 total="${#files[@]}"
 
 if [ "$total" -eq 0 ]; then
