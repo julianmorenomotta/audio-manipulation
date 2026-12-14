@@ -7,7 +7,7 @@
 #   HOST   SSH host or alias (e.g. nova, user@host)
 #   DIR    Remote directory to crawl
 #   -e EXT File extension to match, without dot (default: mp4)
-#   -r RES Output resolution WxH (default: 1920:1080, use 1280:720 for slow links)
+#   -r RES Scale output to WxH, preserving aspect ratio (e.g. 1280:720 for slow links)
 #   -c CRF Transcode quality 0-51, lower=better (default: 23)
 #   -h     Show this help
 #
@@ -18,7 +18,7 @@ set -euo pipefail
 usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 EXT="mp4"
-RES="1920:1080"
+RES=""
 CRF=23
 
 while getopts ":e:r:c:h" opt; do
@@ -55,14 +55,16 @@ if [ "$total" -eq 0 ]; then
 fi
 
 echo "Found $total .$EXT file(s) on $HOST:$DIR"
-echo "Resolution: $RES  CRF: $CRF"
+[ -n "$RES" ] && echo "Scale: $RES  CRF: $CRF" || echo "CRF: $CRF (native resolution)"
 echo
 
 play_file() {
     local f="$1"
+    local scale_filter=""
+    [ -n "$RES" ] && scale_filter="-vf scale=$RES"
     echo "Playing: $f"
     ssh -o ControlPath="$SOCK" "$HOST" \
-        "ffmpeg -i '$f' -vf scale=$RES -c:v libx264 -crf $CRF -preset ultrafast -c:a aac -f mpegts pipe:1 2>/dev/null" \
+        "ffmpeg -i '$f' $scale_filter -c:v libx264 -crf $CRF -preset ultrafast -c:a aac -f mpegts pipe:1 2>/dev/null" \
         | ffplay -autoexit - 2>/dev/null
 }
 
